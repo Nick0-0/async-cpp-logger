@@ -20,18 +20,20 @@ SocketLogger::SocketLogger(
 
     auto result = connect(socketDescriptor, (struct sockaddr*)&Address, sizeof(Address));
     if (result < 0) {
-        std::cerr << "Не удалось запустить сервер по порту: " << port << std::endl;
+        std::cerr << "[ОШИБКА] Не удалось запустить сервер по порту: " << port << std::endl;
         socketDescriptor = -1;
         return;
     } else {
-        std::cout << "Сервер запущен и слушает порт: " << port << std::endl;
+        std::cout << "[УСПЕХ] Сервер запущен и слушает порт: " << port << std::endl;
     }
 }
 SocketLogger::~SocketLogger() {
     if (socketDescriptor != -1) close(socketDescriptor);
+    else std::cerr << "[ОШИБКА] Не удалось закрыть сетевой поток\n";
 }
 
 void SocketLogger::setMessageLevel(const int lvl) {
+    std::cout << "[ПРЕДУПРЕЖДЕНИЕ] Изменен уровень логирования: " + std::to_string(currentLevel) + " -> " + std::to_string(lvl) + "\n";
     currentLevel = lvl;
 }
 void SocketLogger::log(const std::string& msg, const int lvl) {
