@@ -1,13 +1,12 @@
 #pragma once
 #include "ILogger.h"
+#include "UtilTools.h"
 #include <fstream>
 
 class FileLogger : public ILogger {
 private:
     int currentLevel;
     std::ofstream fileStream;
-    
-    std::string getTime() const;
 public:
     FileLogger(const std::string& filename, const int lvl = defaultLevel);
     ~FileLogger() override;

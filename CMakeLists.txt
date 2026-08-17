@@ -6,6 +6,6 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 add_subdirectory(logger_lib)
 
-add_executable(logger_app main.cpp)
+add_executable(logger_app test/FileLoggerTest.cpp)
 
 target_link_libraries(logger_app PRIVATE logger_lib)
