@@ -18,3 +18,5 @@ target_link_libraries(test_file_logger PRIVATE logger_lib)
 
 add_executable(test_socket_logger test/SocketLoggerTest.cpp)
 target_link_libraries(test_socket_logger PRIVATE logger_lib)
+
+file(MAKE_DIRECTORY "${CMAKE_BINARY_DIR}/logs")

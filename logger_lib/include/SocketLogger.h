@@ -10,10 +10,12 @@ private:
     int currentLevel;
     int socketDescriptor = -1;
     sockaddr_in Address{};
-    public:
+public:
     SocketLogger(
         const char* ip, 
         const int port,
+        const int protocol = AF_INET,
+        const int timeout_ms = 5000,
         const int lvl = ILogger::defaultLevel
     );
     ~SocketLogger() override;

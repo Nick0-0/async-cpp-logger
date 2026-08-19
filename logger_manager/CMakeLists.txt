@@ -7,7 +7,15 @@ target_include_directories(logger_manager PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/include
 )
 
-target_link_libraries(logger_manager PRIVATE logger_lib)
-
 find_package(Threads REQUIRED)
-target_link_libraries(logger_manager PRIVATE Threads::Threads)
+
+target_link_libraries(logger_manager PRIVATE 
+    logger_lib
+    Threads::Threads
+)
+
+configure_file(
+    "${CMAKE_CURRENT_SOURCE_DIR}/../.env"
+    "${CMAKE_CURRENT_BINARY_DIR}/.env"
+    COPYONLY
+)
