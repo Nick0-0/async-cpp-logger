@@ -62,8 +62,33 @@ void loggerThread(ILogger* logger, Queue& queue) {
     std::cout << "[СИСТЕМА] Фоновый поток записи логов успешно завершен\n";
 }
 
-int main(int args, char* argv[]) {
-    std::cout << "Менеджер логирования запущен\n\n";
+int askForLevel(int currentLevel) {
+    std::cout << "Введите уровень важности сообщения: \n";
+    for (size_t i = 0; i < allowedLevels.size(); i++) {
+        std::cout << (i + 1) << "-" << allowedLevels[i] << std::endl;
+    }
+    std::cout << "Или нажмите Enter, чтобы оставить прежний: ";
+
+    std::string lvlInput;
+    std::getline(std::cin, lvlInput);
+
+    if (!lvlInput.empty()) {
+        if (std::all_of(lvlInput.begin(), lvlInput.end(), ::isdigit)) {
+            auto inputNum = std::stoi(lvlInput);
+            if (inputNum > 0 && inputNum <= static_cast<int>(allowedLevels.size())) {
+                return inputNum;
+            } else {
+                std::cout << "[ПРЕДУПРЕЖДЕНИЕ] Число вне диапазона. Уровень остается прежним\n";
+            }
+        } else {
+            std::cout << "[ПРЕДУПРЕЖДЕНИЕ] Введены некорректные символы. Уровень остается прежним\n";
+        }
+    }
+    return currentLevel;
+}
+
+int main(int argc, char* argv[]) {
+    std::cout << "--- Менеджер логирования запущен ---\n\n";
     std::cout << "[СИСТЕМА] Парсинг переменных окружения...\n";
 
     auto binaryPath = std::filesystem::absolute(argv[0]);
@@ -80,13 +105,25 @@ int main(int args, char* argv[]) {
     ILogger* logger = nullptr;
 
     if (logType == "FILE") {
-        auto relativePath = config.get("LOG_FILE_PATH", "app_errors.log");
-        auto logsBinaryPath = std::filesystem::absolute(argv[0]);
-        auto binaryDir = logsBinaryPath.parent_path();
-        auto absoluteLogPath = binaryDir.parent_path() / relativePath;
+        auto envPath = config.get("LOG_FILE_PATH", "app_errors.log");
+        
+        std::filesystem::path targetPath(envPath);
+        std::filesystem::path finalLogPath;
+        
+        if (targetPath.is_absolute()) {
+            finalLogPath = targetPath;
+        } else {
+            auto binaryDir = binaryPath.parent_path();
+            finalLogPath = binaryDir.parent_path() / targetPath;
+        }
 
-        std::cout << "[СИСТЕМА] Авто-выбор: запись логов в файл \"" << absoluteLogPath.string() << "\"\n";
-        logger = new FileLogger(absoluteLogPath.string());
+        if (finalLogPath.has_parent_path() && !std::filesystem::exists(finalLogPath.parent_path())) {
+            std::cout << "[СИСТЕМА] Создаю внешнюю папку для логов: " << finalLogPath.parent_path() << "\n";
+            std::filesystem::create_directories(finalLogPath.parent_path());
+        }
+
+        std::cout << "[СИСТЕМА] Авто-выбор: запись логов в файл \"" << finalLogPath.string() << "\"\n";
+        logger = new FileLogger(finalLogPath.string());
     }
     else if (logType == "SOCKET") {
         auto ip = config.get("IP", "127.0.0.1");
@@ -104,52 +141,40 @@ int main(int args, char* argv[]) {
         return 1;
     }
 
+    logger->setLevelNames(allowedLevels);
     logger->setMessageLevel(defaultAppLevel);
 
     Queue logQueue;
     std::thread log(loggerThread, logger, std::ref(logQueue));
 
     std::cout << "\n--- Система готова к работе ---\n";
-    std::cout << "\n--- Для завершения работы введите \"выход\" ---\n";
+    std::cout << "--- Для завершения работы введите \"выход\" ---\n";
 
     while(true) {
         std::string message;
-        std::cout << "\nВведите сообщение: ";
+        std::cout << "\nВведите команду:\n" 
+            << "\"уровень\" - изменить уровень логирования\n" 
+            << "\"выход\" - завершение работы программы\n" 
+            << "Или сообщение для логирования: ";
         std::getline(std::cin, message);
 
         if (message == "выход") break;
+        if (message.empty()) continue;
 
-        if (message.empty()) {
-            std::cout << "[ПРЕДУПРЕЖДЕНИЕ] Нельзя отправить пустое сообщение\n";
+        if (message == "уровень") {
+            std::cout << "Уровень логирования по умолчанию: " << levelToString(defaultAppLevel) << std::endl;
+
+            defaultAppLevel = askForLevel(defaultAppLevel);
+            
+            logger->setMessageLevel(defaultAppLevel);
             continue;
         }
 
-        auto level = defaultAppLevel;
         std::cout << "Уровень логирования по умолчанию: " << levelToString(defaultAppLevel) << std::endl;
 
-        std::cout << "Введите уровень важности сообщения: \n";
-        for (size_t i = 0; i < allowedLevels.size(); i++) {
-            std::cout << (i+1) << "-" << allowedLevels[i] << std::endl;
-        }
-        std::cout << "Или нажмите Enter, чтобы оставить прежний: ";
+        int messageLevel = askForLevel(defaultAppLevel);
 
-        std::string lvlInput;
-        std::getline(std::cin, lvlInput);
-
-        if (!lvlInput.empty()) {
-            if (std::all_of(lvlInput.begin(), lvlInput.end(), ::isdigit)) {
-                auto inputNum = std::stoi(lvlInput);
-                if (inputNum > 0 && inputNum <= static_cast<int>(allowedLevels.size())) {
-                    level = inputNum;
-                } else {
-                    std::cout << "[ПРЕДУПРЕЖДЕНИЕ] Число вне диапазона. Уровень остается по умолчанию\n";
-                }
-            } else {
-                std::cout << "[ПРЕДУПРЕЖДЕНИЕ] Введены некорректные символы. Уровень остается по умолчанию\n";
-            }
-        }
-
-        logQueue.push(LogRecord(message, level));
+        logQueue.push(LogRecord(message, messageLevel));
     }
 
     std::cout << "[СИСТЕМА] Завершение работы программы, ожидание записи оставшихся логов...\n";
@@ -159,6 +184,6 @@ int main(int args, char* argv[]) {
     delete logger;
     logger = nullptr;
 
-    std::cout << "Штатный шатдаун программы\n";
+    std::cout << "--- Штатный шатдаун программы ---\n";
     return 0;
 }

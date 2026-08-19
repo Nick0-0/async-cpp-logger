@@ -19,7 +19,7 @@ void FileLogger::setMessageLevel(const int lvl) {
 }
 void FileLogger::log(const std::string& msg, const int lvl) {
     if (fileStream.is_open() && lvl >= currentLevel) {
-        fileStream << "[" << TimeUtils::getTime() << "] [" << lvl << "] :\t" << msg << std::endl;
+        fileStream << "[" << TimeUtils::getTime() << "] [" << getLevelName(lvl) << "] :\t" << msg << std::endl;
     } else {
         std::cerr << "[ОШИБКА] Невозможно записать текущее сообщение в файл\n";
     }

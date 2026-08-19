@@ -7,7 +7,6 @@
 
 class SocketLogger : public ILogger {
 private:
-    int currentLevel;
     int socketDescriptor = -1;
     sockaddr_in Address{};
 public:

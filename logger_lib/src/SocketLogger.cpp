@@ -47,7 +47,7 @@ void SocketLogger::setMessageLevel(const int lvl) {
 }
 void SocketLogger::log(const std::string& msg, const int lvl) {
     if (socketDescriptor != -1 && lvl >= currentLevel) {
-        auto Message = "[" + TimeUtils::getTime() + "] [" + std::to_string(lvl) + "] :\t" + msg + "\n";
+        auto Message = "[" + TimeUtils::getTime() + "] [" + getLevelName(lvl) + "] :\t" + msg + "\n";
         send(socketDescriptor, Message.c_str(), Message.size(), 0);
     } else {
         std::cerr << "[ОШИБКА] Невозможно отправить лог в сокет\n";

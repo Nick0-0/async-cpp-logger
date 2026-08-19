@@ -5,7 +5,6 @@
 
 class FileLogger : public ILogger {
 private:
-    int currentLevel;
     std::ofstream fileStream;
 public:
     FileLogger(const std::string& filename, const int lvl = defaultLevel);

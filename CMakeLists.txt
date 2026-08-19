@@ -8,15 +8,12 @@ project(CPPLogger VERSION 1.0)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-#Добавление подкаталога библиотеки и консольного приложения
+#настройка поиска подключения динамических библиотек
+set(CMAKE_SKIP_BUILD_RPATH FALSE)
+set(CMAKE_BUILD_WITH_INSTALL_RPATH TRUE)
+set(CMAKE_INSTALL_RPATH "\$ORIGIN")
+
+#Добавление подкаталога библиотеки, консольного приложения и тестов
 add_subdirectory(logger_lib)
 add_subdirectory(logger_manager)
-
-#Добавление выполняемых файлов тестов FileLogger и SocketLogger для бибилотеки
-add_executable(test_file_logger test/FileLoggerTest.cpp)
-target_link_libraries(test_file_logger PRIVATE logger_lib)
-
-add_executable(test_socket_logger test/SocketLoggerTest.cpp)
-target_link_libraries(test_socket_logger PRIVATE logger_lib)
-
-file(MAKE_DIRECTORY "${CMAKE_BINARY_DIR}/logs")
+add_subdirectory(test)
