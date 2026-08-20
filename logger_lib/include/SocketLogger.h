@@ -5,9 +5,13 @@
 #include <arpa/inet.h>
 #include <unistd.h>
 
+//Класс логгера по сети
 class SocketLogger : public ILogger {
 private:
+    //Дескриптор сокета (уникальный системный ID подключения)
+    //Инициализируется значением -1 (соединение закрыто)
     int socketDescriptor = -1;
+    //Системная структура для хранения IPv4-адреса и порта
     sockaddr_in Address{};
 public:
     SocketLogger(

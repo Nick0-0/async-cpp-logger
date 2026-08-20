@@ -3,8 +3,10 @@
 #include "Utils.h"
 #include <fstream>
 
+//Класс логгера в файл
 class FileLogger : public ILogger {
 private:
+    //Файловый поток
     std::ofstream fileStream;
 public:
     FileLogger(const std::string& filename, const int lvl = defaultLevel);

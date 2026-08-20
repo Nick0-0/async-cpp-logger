@@ -1,6 +1,7 @@
 #pragma once
 #include <string>
 
+//Структурная запись лога
 struct LogRecord {
     std::string message;
     int level;
