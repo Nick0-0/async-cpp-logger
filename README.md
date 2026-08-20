@@ -36,45 +36,24 @@
 #!/bin/bash
 set -e
 
-#Переменные для быстрой настройки
-NEW_USER="user"                          # Имя пользователя для работы с SSH
-GIT_NAME="gitName"                      # Имя для коммитов Git
-GIT_EMAIL="examplemail@nomail.org"         # Email для коммитов Git
-
 #Проверка запуска скрипта от имени root
 if [ "$EUID" -ne 0 ]; then
         echo "Пожалуйста, запустите этот скрипт от суперпользователя!"
         echo 1
 fi
 
-
 echo "=== 1. Обновление системы и установка sudo ==="
 apt update && apt upgrade -y
 apt install -y sudo
 
-echo "=== 2. Создание обычного пользователя ==="
-if ! id "$NEW_USER" &>/dev/null; then
-        adduser --gecos "" "$NEW_USER"
-        usermod -aG sudo "$NEW_USER"
-        echo "Пользователь $NEW_USER создан и добавлен в sudo!"
-else
-        echo "Пользователь $NEW_USER уже существует."
-fi
-
-
-echo "=== 3. Установка инструментов разработки С++ ==="
+echo "=== 2. Установка инструментов разработки С++ ==="
 apt install -y build-essential cmake gdb git openssh-server netcat-openbsd wget curl
 
-
-echo "=== 4. Настройка Git для пользователя ==="
-sudo -u "$NEW_USER" git config --global user.name "$GIT_NAME"
-sudo -u "$NEW_USER" git config --global user.email "$GIT_EMAIL"
-
-echo "=== 5. Настройка и запуск службы SSH ==="
+echo "=== 3. Настройка и запуск службы SSH ==="
 systemctl enable ssh
 systemctl restart ssh
 
-echo "=== 6. Проверка версий ==="
+echo "=== 4. Проверка версий ==="
 g++ --version | head -n 1
 cmake --version | head -n 1
 git --version
@@ -84,8 +63,6 @@ curl --version | head -n 1
 echo "====================================================="
 echo " НАСТРОЙКА УСПЕШНО ЗАВЕРШЕНА"
 echo " Операционная система для работы системы логирования настроена успешно"
-echo " Теперь вы можете подключаться из VS Code по SSH,"
-echo " используя имя пользователя: $NEW_USER"
 echo "====================================================="
 ```
 
@@ -138,7 +115,7 @@ cmake -B build -S . -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF
 cmake --build build
 ```
 
-### Запуск менеджера
+### Запуск
 
 1. Запуск приложения для сетевого режима (SOCKET)
    * Укажите в файле конфигурации настройки целевого сервера: `IP`, `PORT`, `IP_PROTOCOL`, `SOCKET_TIMEOUT_MS`;
@@ -155,6 +132,12 @@ cmake --build build
    * Запустите менеджер:
 ```bash
 ./build/logger_manager/logger_manager
+```
+
+Для запуска всех тестов необходимо ввести команду:
+```bash
+cd build
+ctest -V
 ```
 
 Для запуска изолированных модульных тестов необходимо:

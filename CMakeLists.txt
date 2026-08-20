@@ -13,6 +13,9 @@ set(CMAKE_SKIP_BUILD_RPATH FALSE)
 set(CMAKE_BUILD_WITH_INSTALL_RPATH TRUE)
 set(CMAKE_INSTALL_RPATH "\$ORIGIN")
 
+#Подключение тестов
+enable_testing()
+
 #Добавление подкаталога библиотеки, консольного приложения и тестов
 add_subdirectory(logger_lib)
 add_subdirectory(logger_manager)
