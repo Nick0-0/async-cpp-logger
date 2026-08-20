@@ -63,7 +63,7 @@ fi
 
 
 echo "=== 3. Установка инструментов разработки С++ ==="
-apt install -y build-essential cmake gdb git openssh-server netcat-openbsd
+apt install -y build-essential cmake gdb git openssh-server netcat-openbsd wget curl
 
 
 echo "=== 4. Настройка Git для пользователя ==="
@@ -79,9 +79,11 @@ g++ --version | head -n 1
 cmake --version | head -n 1
 git --version
 nc -h 2>&1 | head -n 1
+curl --version | head -n 1
 
 echo "====================================================="
-echo " НАСТРОЙКА УСПЕШНО ЗАВЕРШЕНА!"
+echo " НАСТРОЙКА УСПЕШНО ЗАВЕРШЕНА"
+echo " Операционная система для работы системы логирования настроена успешно"
 echo " Теперь вы можете подключаться из VS Code по SSH,"
 echo " используя имя пользователя: $NEW_USER"
 echo "====================================================="
